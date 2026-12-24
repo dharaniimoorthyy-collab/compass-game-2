@@ -79,6 +79,10 @@ export class GameEngine {
       this.state.outerStarWheelAngle -= dt * 0.22;
     }
 
+    if (this.state.tripleWheel) {
+      this.state.thirdStarWheelAngle += dt * 0.28;
+    }
+
     if (this.state.storm.enabled && !this.state.levelEnded) {
       this.state.storm.timer += dt;
       const { interval, duration, warningLead, routes } = this.state.storm;

@@ -365,6 +365,9 @@ export function renderFrame(ctx, width, height, state) {
   if (state.dualWheel) {
     drawStarWheelMask(ctx, cx, cy, 208, state.outerStarWheelAngle);
   }
+  if (state.tripleWheel) {
+    drawStarWheelMask(ctx, cx, cy, 238, state.thirdStarWheelAngle);
+  }
   drawDeclinationStorm(ctx, cx, cy, state.storm, state.elapsed);
   drawCelestialSymbols(ctx, cx, cy, state.stars, targetStarId, state.elapsed);
   drawCompassPlanisphere(ctx, cx, cy, 128, state.compassAngle);

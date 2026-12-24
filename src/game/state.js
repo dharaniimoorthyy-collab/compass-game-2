@@ -33,7 +33,9 @@ export function createInitialState(level = null) {
     starWheelAngle: 0,
     targetStarWheelAngle: 0,
     dualWheel: Boolean(level?.dualWheel),
+    tripleWheel: Boolean(level?.tripleWheel),
     outerStarWheelAngle: 0,
+    thirdStarWheelAngle: 0,
     storm: {
       enabled: Boolean(level?.storms),
       active: false,
