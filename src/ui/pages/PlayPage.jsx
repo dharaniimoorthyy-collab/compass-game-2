@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Compass, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Compass, HelpCircle, Pause, Play } from 'lucide-react';
 import { GameCanvas } from '../components/GameCanvas.jsx';
 import { Level1TutorialOverlay } from '../components/Level1TutorialOverlay.jsx';
 import { LevelCompleteModal } from '../components/LevelCompleteModal.jsx';
@@ -19,7 +19,19 @@ export function PlayPage() {
   const [showTutorial, setShowTutorial] = useState(isLevel1);
   const [completionStats, setCompletionStats] = useState(null);
   const [failedStats, setFailedStats] = useState(null);
+  const [isPaused, setIsPaused] = useState(false);
   const [runKey, setRunKey] = useState(0);
+  const engineRef = useRef(null);
+
+  const handleEngineReady = useCallback((engine) => {
+    engineRef.current = engine;
+  }, []);
+
+  const handleTogglePause = () => {
+    if (!engineRef.current || completionStats || failedStats) return;
+    engineRef.current.togglePause();
+    setIsPaused(engineRef.current.state.paused);
+  };
 
   const handleLevelComplete = useCallback(
     (stats) => {
@@ -50,6 +62,15 @@ export function PlayPage() {
         </Link>
         <span className="topbar__title">{GAME_TITLE}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={handleTogglePause}
+            title={isPaused ? 'Resume Game' : 'Pause Game'}
+          >
+            {isPaused ? <Play size={16} /> : <Pause size={16} />}
+            <span>{isPaused ? 'Resume' : 'Pause'}</span>
+          </button>
           {isLevel1 && (
             <button
               type="button"
@@ -73,6 +94,7 @@ export function PlayPage() {
           level={activeLevel}
           onLevelComplete={handleLevelComplete}
           onLevelFail={handleLevelFail}
+          onEngineReady={handleEngineReady}
         />
         {isLevel1 && showTutorial && !completionStats && !failedStats && (
           <Level1TutorialOverlay onClose={() => setShowTutorial(false)} />

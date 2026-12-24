@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { CANVAS_CONFIG } from '../../game/constants.js';
 import { GameEngine } from '../../game/GameEngine.js';
 
-export function GameCanvas({ level, onLevelComplete, onLevelFail }) {
+export function GameCanvas({ level, onLevelComplete, onLevelFail, onEngineReady }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -11,11 +11,17 @@ export function GameCanvas({ level, onLevelComplete, onLevelFail }) {
 
     const engine = new GameEngine(canvas, level, onLevelComplete, onLevelFail);
     engine.start();
+    if (onEngineReady) {
+      onEngineReady(engine);
+    }
 
     return () => {
+      if (onEngineReady) {
+        onEngineReady(null);
+      }
       engine.stop();
     };
-  }, [level, onLevelComplete, onLevelFail]);
+  }, [level, onLevelComplete, onLevelFail, onEngineReady]);
 
   return (
     <canvas
