@@ -7,6 +7,7 @@ export const level02 = {
   description:
     'Intersect twin starlanes where shifting constellations test your bearing and timing.',
   puzzle: {
+    timerSeconds: 75,
     tolerance: 0.22,
     stars: [
       { id: 's1', angle: (-3 * Math.PI) / 4, distance: 165, symbol: '✦' },

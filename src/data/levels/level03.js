@@ -7,6 +7,7 @@ export const level03 = {
   description:
     'Brave magnetic squalls and unstable sky portals to master the final planisphere.',
   puzzle: {
+    timerSeconds: 60,
     tolerance: 0.18,
     stars: [
       { id: 's1', angle: -Math.PI / 2, distance: 180, symbol: '✦' },

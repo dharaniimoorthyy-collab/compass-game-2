@@ -207,12 +207,43 @@ function drawPortal(ctx, portal, elapsed) {
   ctx.restore();
 }
 
+function formatTime(seconds) {
+  const total = Math.ceil(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
 function drawHudAndFeedback(ctx, width, height, state) {
   ctx.save();
-  ctx.fillStyle = 'rgba(244, 238, 219, 0.9)';
+  ctx.fillStyle = 'rgba(244, 238, 219, 0.92)';
   ctx.font = '600 13px Inter, system-ui, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`SCORE: ${state.score}   COMBO: x${state.combo}`, 20, 28);
+  ctx.fillText(
+    `SCORE: ${state.score}   COMBO: ${state.combo} (x${state.multiplier})`,
+    20,
+    28
+  );
+
+  // Countdown timer with low-time warning
+  const isLowTime = state.timeRemaining <= 15 && !state.levelEnded;
+  const pulse = isLowTime ? 0.65 + 0.35 * Math.sin(state.elapsed * 8) : 1;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = isLowTime
+    ? `rgba(255, 107, 129, ${pulse})`
+    : 'rgba(126, 249, 255, 0.95)';
+  ctx.fillText(
+    `${isLowTime ? 'LOW TIME ' : 'TIME: '}${formatTime(state.timeRemaining)}`,
+    width - 20,
+    28
+  );
+
+  if (state.paused) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = THEME_COLORS.goldBright;
+    ctx.font = '700 16px Cinzel, Georgia, serif';
+    ctx.fillText('PAUSED', width / 2, 28);
+  }
 
   if (state.feedback.timer > 0 && state.feedback.message) {
     const isCorrect = state.feedback.type === 'correct';

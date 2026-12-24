@@ -7,6 +7,7 @@ export const level01 = {
   description:
     'Calibrate the silver needle beneath calm meridian stars and chart your first course.',
   puzzle: {
+    timerSeconds: 90,
     tolerance: 0.26,
     stars: [
       { id: 's1', angle: -Math.PI / 2, distance: 160, symbol: '✦' },

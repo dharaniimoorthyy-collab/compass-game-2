@@ -12,7 +12,7 @@ export function snapAngle(angle, step) {
 }
 
 export function checkAlignment(state) {
-  if (state.portal.open) return;
+  if (state.paused || state.levelEnded || state.portal.open) return;
 
   const targetStarId = state.sequence[state.sequenceIndex];
   const targetStar = state.stars.find((s) => s.id === targetStarId);
@@ -26,28 +26,37 @@ export function checkAlignment(state) {
     targetStar.revealed = true;
     state.revealedStarIds.push(targetStar.id);
     state.combo += 1;
-    state.score += 100 * state.combo;
+    state.multiplier = 1 + Math.floor(state.combo / 2);
+    state.score += 100 * state.multiplier;
     state.sequenceIndex += 1;
+
+    const bonusSeconds = state.combo >= 2 ? 3 : 0;
+    if (bonusSeconds > 0) {
+      state.timeRemaining += bonusSeconds;
+    }
 
     if (state.sequenceIndex >= state.sequence.length) {
       state.portal.open = true;
+      state.levelEnded = true;
       state.feedback = {
         type: 'correct',
         message: 'Constellation Complete — Sky Portal Activated!',
-        timer: 2.8,
+        timer: 3.0,
       };
     } else {
+      const bonusText = bonusSeconds > 0 ? ` (+${bonusSeconds}s)` : '';
       state.feedback = {
         type: 'correct',
-        message: `Aligned! ${state.combo > 1 ? `x${state.combo} Combo` : 'Constellation Linked'}`,
+        message: `Aligned! x${state.multiplier} Multiplier${bonusText}`,
         timer: 1.6,
       };
     }
   } else {
     state.combo = 0;
+    state.multiplier = 1;
     state.feedback = {
       type: 'incorrect',
-      message: 'Incorrect Bearing — Combo Broken!',
+      message: 'Incorrect Bearing — Combo Reset!',
       timer: 1.4,
     };
   }

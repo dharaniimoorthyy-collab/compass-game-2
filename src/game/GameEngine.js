@@ -49,11 +49,37 @@ export class GameEngine {
     this.loop.stop();
   }
 
+  pause() {
+    this.state.paused = true;
+  }
+
+  resume() {
+    this.state.paused = false;
+  }
+
+  togglePause() {
+    this.state.paused = !this.state.paused;
+  }
+
   update(dt) {
+    if (this.state.paused) return;
+
     this.state.elapsed += dt;
     const lerp = Math.min(1, dt * 12);
     this.state.needleAngle += (this.state.targetNeedleAngle - this.state.needleAngle) * lerp;
     this.state.starWheelAngle += (this.state.targetStarWheelAngle - this.state.starWheelAngle) * lerp;
+
+    if (!this.state.levelEnded) {
+      this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
+      if (this.state.timeRemaining === 0) {
+        this.state.levelEnded = true;
+        this.state.feedback = {
+          type: 'incorrect',
+          message: 'Time Expired — Chart Incomplete',
+          timer: 4.0,
+        };
+      }
+    }
 
     if (this.state.feedback.timer > 0) {
       this.state.feedback.timer = Math.max(0, this.state.feedback.timer - dt);

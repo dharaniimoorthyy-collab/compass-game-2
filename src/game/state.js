@@ -19,9 +19,12 @@ export function createInitialState(level = null) {
 
   return {
     status: 'idle',
+    paused: false,
+    levelEnded: false,
     levelId: level?.id ?? 'level-01',
     levelName: level?.name ?? 'The Ancient Compass',
     elapsed: 0,
+    timeRemaining: puzzle?.timerSeconds ?? 90,
     snapStep: Math.PI / 12,
     tolerance: puzzle?.tolerance ?? 0.24,
     compassAngle: 0,
@@ -34,6 +37,7 @@ export function createInitialState(level = null) {
     revealedStarIds: [],
     score: 0,
     combo: 0,
+    multiplier: 1,
     feedback: {
       type: null,
       message: '',
