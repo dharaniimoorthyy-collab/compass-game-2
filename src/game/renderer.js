@@ -1,23 +1,203 @@
-import { CANVAS_CONFIG } from './constants.js';
+import { THEME_COLORS } from './constants.js';
 
-// Canvas renderer placeholder. Gameplay drawing will be added in future phases.
-export function renderPlaceholder(ctx, width, height) {
-  ctx.fillStyle = CANVAS_CONFIG.backgroundColor;
+function drawSeaChartBackground(ctx, width, height) {
+  const grad = ctx.createRadialGradient(width / 2, height / 2, 40, width / 2, height / 2, width * 0.65);
+  grad.addColorStop(0, THEME_COLORS.navyMid);
+  grad.addColorStop(1, THEME_COLORS.navyDeep);
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+  // Antique parchment sea chart grid lines
+  ctx.save();
+  ctx.strokeStyle = THEME_COLORS.parchmentLine;
   ctx.lineWidth = 1;
+  const step = 48;
+  for (let x = step; x < width; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+  for (let y = step; y < height; y += step) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawConstellationRoutes(ctx, cx, cy, stars) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(126, 249, 255, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 6]);
   ctx.beginPath();
-  ctx.arc(width / 2, height / 2, Math.min(width, height) * 0.34, 0, Math.PI * 2);
+  stars.forEach((star, index) => {
+    const x = cx + Math.cos(star.angle) * star.distance;
+    const y = cy + Math.sin(star.angle) * star.distance;
+    if (index === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCelestialSymbols(ctx, cx, cy, stars, elapsed) {
+  stars.forEach((star, index) => {
+    const x = cx + Math.cos(star.angle) * star.distance;
+    const y = cy + Math.sin(star.angle) * star.distance;
+    const pulse = 0.75 + 0.25 * Math.sin(elapsed * 2.4 + index);
+
+    ctx.save();
+    ctx.fillStyle = star.revealed ? THEME_COLORS.cyanStar : THEME_COLORS.goldBright;
+    ctx.shadowColor = star.revealed ? THEME_COLORS.cyanGlow : 'rgba(242, 207, 102, 0.35)';
+    ctx.shadowBlur = 12 * pulse;
+    ctx.font = '18px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(star.symbol, x, y);
+    ctx.restore();
+  });
+}
+
+function drawStarWheelMask(ctx, cx, cy, radius, angle) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+
+  ctx.strokeStyle = 'rgba(126, 249, 255, 0.32)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([12, 8]);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(240, 232, 208, 0.85)';
-  ctx.font = '600 18px system-ui, -apple-system, sans-serif';
+  // Notched apertures on the star-wheel
+  ctx.setLineDash([]);
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i * Math.PI) / 3;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * radius, Math.sin(a) * radius, 5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(126, 249, 255, 0.55)';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCompassPlanisphere(ctx, cx, cy, radius, compassAngle) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(compassAngle);
+
+  // Outer brass ring
+  ctx.strokeStyle = THEME_COLORS.goldPrimary;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Inner degree ring
+  ctx.strokeStyle = THEME_COLORS.goldFaint;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius - 14, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Degree ticks
+  for (let i = 0; i < 36; i += 1) {
+    const a = (i * Math.PI * 2) / 36;
+    const inner = i % 3 === 0 ? radius - 12 : radius - 6;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+    ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+    ctx.strokeStyle = i % 3 === 0 ? THEME_COLORS.goldBright : THEME_COLORS.goldFaint;
+    ctx.stroke();
+  }
+
+  // Cardinal labels
+  const cardinals = [
+    { label: 'N', a: -Math.PI / 2 },
+    { label: 'E', a: 0 },
+    { label: 'S', a: Math.PI / 2 },
+    { label: 'W', a: Math.PI },
+  ];
+  ctx.fillStyle = THEME_COLORS.goldBright;
+  ctx.font = '600 13px Cinzel, Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('COMPASS PLANISPHERE (G1016)', width / 2, height / 2 - 12);
+  cardinals.forEach(({ label, a }) => {
+    ctx.fillText(label, Math.cos(a) * (radius - 26), Math.sin(a) * (radius - 26));
+  });
 
-  ctx.fillStyle = 'rgba(180, 195, 220, 0.7)';
-  ctx.font = '14px system-ui, -apple-system, sans-serif';
-  ctx.fillText('Canvas ready — gameplay will be implemented in future phases.', width / 2, height / 2 + 16);
+  ctx.restore();
+}
+
+function drawAzimuthNeedle(ctx, cx, cy, length, needleAngle) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(needleAngle);
+
+  // North tip (cyan)
+  ctx.beginPath();
+  ctx.moveTo(0, -length);
+  ctx.lineTo(7, 0);
+  ctx.lineTo(-7, 0);
+  ctx.closePath();
+  ctx.fillStyle = THEME_COLORS.cyanStar;
+  ctx.fill();
+
+  // South tip (silver)
+  ctx.beginPath();
+  ctx.moveTo(0, length * 0.78);
+  ctx.lineTo(6, 0);
+  ctx.lineTo(-6, 0);
+  ctx.closePath();
+  ctx.fillStyle = THEME_COLORS.silverNeedle;
+  ctx.fill();
+
+  // Center pivot
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
+  ctx.fillStyle = THEME_COLORS.goldBright;
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawPortal(ctx, portal, elapsed) {
+  const pulse = 1 + 0.08 * Math.sin(elapsed * 3);
+  ctx.save();
+  ctx.translate(portal.x, portal.y);
+
+  const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, portal.radius * pulse);
+  grad.addColorStop(0, 'rgba(126, 249, 255, 0.85)');
+  grad.addColorStop(0.55, 'rgba(92, 77, 255, 0.45)');
+  grad.addColorStop(1, 'rgba(92, 77, 255, 0)');
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, portal.radius * pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = portal.open ? THEME_COLORS.cyanStar : THEME_COLORS.portalIndigo;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, portal.radius * 0.72, elapsed, elapsed + Math.PI * 1.4);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+export function renderFrame(ctx, width, height, state) {
+  const cx = width / 2;
+  const cy = height / 2;
+
+  drawSeaChartBackground(ctx, width, height);
+  drawConstellationRoutes(ctx, cx, cy, state.stars);
+  drawStarWheelMask(ctx, cx, cy, 175, state.starWheelAngle);
+  drawCelestialSymbols(ctx, cx, cy, state.stars, state.elapsed);
+  drawCompassPlanisphere(ctx, cx, cy, 128, state.compassAngle);
+  drawAzimuthNeedle(ctx, cx, cy, 98, state.needleAngle);
+  drawPortal(ctx, state.portal, state.elapsed);
 }
