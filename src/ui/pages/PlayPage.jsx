@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Compass, HelpCircle, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Compass, HelpCircle, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { audioManager } from '../../audio/audioManager.js';
 import { GameCanvas } from '../components/GameCanvas.jsx';
 import { Level1TutorialOverlay } from '../components/Level1TutorialOverlay.jsx';
 import { LevelCompleteModal } from '../components/LevelCompleteModal.jsx';
+import { PauseModal } from '../components/PauseModal.jsx';
 import { getLevelById, LEVELS } from '../../data/levels/index.js';
 import { completeLevel } from '../../data/levels/progression.js';
 import { GAME_TITLE } from '../../game/constants.js';
@@ -52,6 +53,7 @@ export function PlayPage() {
   const handleReplay = () => {
     setCompletionStats(null);
     setFailedStats(null);
+    setIsPaused(false);
     setRunKey((k) => k + 1);
   };
 
@@ -72,6 +74,15 @@ export function PlayPage() {
           >
             {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
             <span>{isMuted ? 'Muted' : 'Sound'}</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={handleReplay}
+            title="Restart Level"
+          >
+            <RotateCcw size={16} />
+            <span>Restart</span>
           </button>
           <button
             type="button"
@@ -109,6 +120,13 @@ export function PlayPage() {
         />
         {isLevel1 && showTutorial && !completionStats && !failedStats && (
           <Level1TutorialOverlay onClose={() => setShowTutorial(false)} />
+        )}
+        {isPaused && !completionStats && !failedStats && activeLevel && (
+          <PauseModal
+            levelName={activeLevel.name}
+            onResume={handleTogglePause}
+            onRestart={handleReplay}
+          />
         )}
         {completionStats && activeLevel && (
           <LevelCompleteModal
