@@ -43,11 +43,22 @@ function drawConstellationRoutes(ctx, cx, cy, stars) {
   ctx.restore();
 }
 
-function drawCelestialSymbols(ctx, cx, cy, stars, elapsed) {
+function drawCelestialSymbols(ctx, cx, cy, stars, activeStarIndex, elapsed) {
   stars.forEach((star, index) => {
     const x = cx + Math.cos(star.angle) * star.distance;
     const y = cy + Math.sin(star.angle) * star.distance;
     const pulse = 0.75 + 0.25 * Math.sin(elapsed * 2.4 + index);
+    const isTarget = index === activeStarIndex && !star.revealed;
+
+    if (isTarget) {
+      ctx.save();
+      ctx.strokeStyle = THEME_COLORS.cyanStar;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(x, y, 15 + Math.sin(elapsed * 4) * 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.save();
     ctx.fillStyle = star.revealed ? THEME_COLORS.cyanStar : THEME_COLORS.goldBright;
@@ -189,6 +200,36 @@ function drawPortal(ctx, portal, elapsed) {
   ctx.restore();
 }
 
+function drawHudAndFeedback(ctx, width, height, state) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(244, 238, 219, 0.9)';
+  ctx.font = '600 13px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`SCORE: ${state.score}   COMBO: x${state.combo}`, 20, 28);
+
+  if (state.feedback.timer > 0 && state.feedback.message) {
+    const isCorrect = state.feedback.type === 'correct';
+    ctx.fillStyle = isCorrect ? 'rgba(126, 249, 255, 0.16)' : 'rgba(255, 99, 132, 0.18)';
+    ctx.strokeStyle = isCorrect ? THEME_COLORS.cyanStar : '#ff6b81';
+    ctx.lineWidth = 1.2;
+    const boxW = 340;
+    const boxH = 34;
+    const boxX = (width - boxW) / 2;
+    const boxY = height - 52;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isCorrect ? THEME_COLORS.cyanStar : '#ff8fa3';
+    ctx.font = '600 13px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(state.feedback.message, width / 2, boxY + boxH / 2);
+  }
+  ctx.restore();
+}
+
 export function renderFrame(ctx, width, height, state) {
   const cx = width / 2;
   const cy = height / 2;
@@ -196,8 +237,9 @@ export function renderFrame(ctx, width, height, state) {
   drawSeaChartBackground(ctx, width, height);
   drawConstellationRoutes(ctx, cx, cy, state.stars);
   drawStarWheelMask(ctx, cx, cy, 175, state.starWheelAngle);
-  drawCelestialSymbols(ctx, cx, cy, state.stars, state.elapsed);
+  drawCelestialSymbols(ctx, cx, cy, state.stars, state.activeStarIndex, state.elapsed);
   drawCompassPlanisphere(ctx, cx, cy, 128, state.compassAngle);
   drawAzimuthNeedle(ctx, cx, cy, 98, state.needleAngle);
   drawPortal(ctx, state.portal, state.elapsed);
+  drawHudAndFeedback(ctx, width, height, state);
 }

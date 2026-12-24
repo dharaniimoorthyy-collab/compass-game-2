@@ -1,0 +1,131 @@
+import { CANVAS_CONFIG } from './constants.js';
+
+export function normalizeAngle(angle) {
+  let a = angle;
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+export function snapAngle(angle, step) {
+  return Math.round(angle / step) * step;
+}
+
+export function checkAlignment(state, tolerance = 0.22) {
+  const targetStar = state.stars[state.activeStarIndex];
+  if (!targetStar) return;
+
+  // Needle points along (needleAngle - Math.PI / 2) in canvas coordinates
+  const needleBearing = normalizeAngle(state.targetNeedleAngle - Math.PI / 2);
+  const diff = Math.abs(normalizeAngle(needleBearing - targetStar.angle));
+
+  if (diff <= tolerance) {
+    targetStar.revealed = true;
+    state.combo += 1;
+    state.score += 100 * state.combo;
+    state.feedback = {
+      type: 'correct',
+      message: `Aligned! ${state.combo > 1 ? `x${state.combo} Combo` : 'Constellation Linked'}`,
+      timer: 1.6,
+    };
+
+    if (state.activeStarIndex < state.stars.length - 1) {
+      state.activeStarIndex += 1;
+    } else {
+      state.portal.open = true;
+      state.feedback = {
+        type: 'correct',
+        message: 'All Stars Aligned — Sky Portal Open!',
+        timer: 2.5,
+      };
+    }
+  } else {
+    state.combo = 0;
+    state.feedback = {
+      type: 'incorrect',
+      message: 'Misaligned — Rotate Needle to Target Star',
+      timer: 1.4,
+    };
+  }
+}
+
+export function attachPlanisphereControls(canvas, engine) {
+  let isDragging = false;
+
+  function getCanvasPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = CANVAS_CONFIG.width / rect.width;
+    const scaleY = CANVAS_CONFIG.height / rect.height;
+    return {
+      x: (event.clientX - rect.left) * scaleX,
+      y: (event.clientY - rect.top) * scaleY,
+    };
+  }
+
+  function updateAngleFromPointer(point, shouldSnap = false) {
+    const cx = CANVAS_CONFIG.width / 2;
+    const cy = CANVAS_CONFIG.height / 2;
+    const rawAngle = Math.atan2(point.y - cy, point.x - cx) + Math.PI / 2;
+    const finalAngle = shouldSnap
+      ? snapAngle(rawAngle, engine.state.snapStep)
+      : rawAngle;
+
+    engine.state.targetNeedleAngle = finalAngle;
+    engine.state.targetStarWheelAngle = finalAngle * 0.5;
+  }
+
+  function onPointerDown(event) {
+    const point = getCanvasPoint(event);
+    const cx = CANVAS_CONFIG.width / 2;
+    const cy = CANVAS_CONFIG.height / 2;
+    const dist = Math.hypot(point.x - cx, point.y - cy);
+
+    // Clicking the center pivot locks/checks alignment
+    if (dist <= 32) {
+      checkAlignment(engine.state);
+      return;
+    }
+
+    isDragging = true;
+    updateAngleFromPointer(point, false);
+  }
+
+  function onPointerMove(event) {
+    if (!isDragging) return;
+    updateAngleFromPointer(getCanvasPoint(event), false);
+  }
+
+  function onPointerUp(event) {
+    if (!isDragging) return;
+    isDragging = false;
+    updateAngleFromPointer(getCanvasPoint(event), true);
+  }
+
+  function onKeyDown(event) {
+    const step = engine.state.snapStep;
+    if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') {
+      event.preventDefault();
+      engine.state.targetNeedleAngle = snapAngle(engine.state.targetNeedleAngle - step, step);
+      engine.state.targetStarWheelAngle = engine.state.targetNeedleAngle * 0.5;
+    } else if (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') {
+      event.preventDefault();
+      engine.state.targetNeedleAngle = snapAngle(engine.state.targetNeedleAngle + step, step);
+      engine.state.targetStarWheelAngle = engine.state.targetNeedleAngle * 0.5;
+    } else if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      checkAlignment(engine.state);
+    }
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('keydown', onKeyDown);
+
+  return () => {
+    canvas.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('keydown', onKeyDown);
+  };
+}

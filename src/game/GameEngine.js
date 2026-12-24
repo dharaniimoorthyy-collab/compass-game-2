@@ -1,5 +1,6 @@
 import { createAnimationLoop } from '../animations/animationLoop.js';
 import { CANVAS_CONFIG } from './constants.js';
+import { attachPlanisphereControls } from './controls.js';
 import { createInitialState } from './state.js';
 import { renderFrame } from './renderer.js';
 
@@ -12,6 +13,7 @@ export class GameEngine {
     this.logicalHeight = CANVAS_CONFIG.height;
     this.state = createInitialState(level);
     this.loop = createAnimationLoop((dt) => this.tick(dt));
+    this.detachControls = null;
     this.configureCanvasResolution();
   }
 
@@ -32,19 +34,30 @@ export class GameEngine {
 
   start() {
     this.state.status = 'running';
+    if (!this.detachControls) {
+      this.detachControls = attachPlanisphereControls(this.canvas, this);
+    }
     this.loop.start();
   }
 
   stop() {
     this.state.status = 'idle';
+    if (this.detachControls) {
+      this.detachControls();
+      this.detachControls = null;
+    }
     this.loop.stop();
   }
 
   update(dt) {
     this.state.elapsed += dt;
-    this.state.starWheelAngle += dt * 0.14;
-    this.state.compassAngle -= dt * 0.04;
-    this.state.needleAngle = -0.45 + Math.sin(this.state.elapsed * 0.9) * 0.12;
+    const lerp = Math.min(1, dt * 12);
+    this.state.needleAngle += (this.state.targetNeedleAngle - this.state.needleAngle) * lerp;
+    this.state.starWheelAngle += (this.state.targetStarWheelAngle - this.state.starWheelAngle) * lerp;
+
+    if (this.state.feedback.timer > 0) {
+      this.state.feedback.timer = Math.max(0, this.state.feedback.timer - dt);
+    }
   }
 
   render() {
