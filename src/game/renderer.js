@@ -59,19 +59,37 @@ function drawCelestialSymbols(ctx, cx, cy, stars, targetStarId, elapsed) {
 
     if (isTarget) {
       ctx.save();
-      ctx.strokeStyle = THEME_COLORS.cyanStar;
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(126, 249, 255, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 6]);
       ctx.beginPath();
-      ctx.arc(x, y, 15 + Math.sin(elapsed * 4) * 2.5, 0, Math.PI * 2);
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = THEME_COLORS.cyanStar;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(x, y, 16 + Math.sin(elapsed * 4) * 2.5, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
+    // Soft radial star halo for visibility
     ctx.save();
+    const halo = ctx.createRadialGradient(x, y, 2, x, y, 16);
+    halo.addColorStop(0, star.revealed ? 'rgba(126, 249, 255, 0.45)' : 'rgba(242, 207, 102, 0.35)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.fillStyle = star.revealed ? THEME_COLORS.cyanStar : THEME_COLORS.goldBright;
-    ctx.shadowColor = star.revealed ? THEME_COLORS.cyanGlow : 'rgba(242, 207, 102, 0.35)';
-    ctx.shadowBlur = 12 * pulse;
-    ctx.font = '18px Georgia, serif';
+    ctx.shadowColor = star.revealed ? THEME_COLORS.cyanGlow : 'rgba(242, 207, 102, 0.45)';
+    ctx.shadowBlur = 14 * pulse;
+    ctx.font = '20px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(star.symbol, x, y);

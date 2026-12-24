@@ -18,6 +18,7 @@ export function PlayPage() {
   const isLevel1 = activeLevel?.id === 'level-01';
   const [showTutorial, setShowTutorial] = useState(isLevel1);
   const [completionStats, setCompletionStats] = useState(null);
+  const [failedStats, setFailedStats] = useState(null);
   const [runKey, setRunKey] = useState(0);
 
   const handleLevelComplete = useCallback(
@@ -30,8 +31,13 @@ export function PlayPage() {
     [activeLevel]
   );
 
+  const handleLevelFail = useCallback((stats) => {
+    setFailedStats(stats);
+  }, []);
+
   const handleReplay = () => {
     setCompletionStats(null);
+    setFailedStats(null);
     setRunKey((k) => k + 1);
   };
 
@@ -66,8 +72,9 @@ export function PlayPage() {
           key={`${activeLevel?.id ?? 'default'}-${runKey}`}
           level={activeLevel}
           onLevelComplete={handleLevelComplete}
+          onLevelFail={handleLevelFail}
         />
-        {isLevel1 && showTutorial && !completionStats && (
+        {isLevel1 && showTutorial && !completionStats && !failedStats && (
           <Level1TutorialOverlay onClose={() => setShowTutorial(false)} />
         )}
         {completionStats && activeLevel && (
@@ -77,6 +84,26 @@ export function PlayPage() {
             nextLevel={nextLevel}
             onReplay={handleReplay}
           />
+        )}
+        {failedStats && activeLevel && (
+          <div className="tutorial-overlay" role="dialog" aria-label="Time Expired">
+            <div className="tutorial-card celestial-panel" style={{ textAlign: 'center' }}>
+              <h3 className="tutorial-card__title" style={{ color: '#ff8fa3', marginBottom: '0.5rem' }}>
+                Time Expired
+              </h3>
+              <p className="panel__text" style={{ margin: '0.4rem 0 1.25rem' }}>
+                The celestial chart closed before all stars were aligned.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                <button type="button" className="btn btn--primary" onClick={handleReplay}>
+                  Retry {activeLevel.name}
+                </button>
+                <Link to="/levels" className="btn btn--secondary">
+                  Level Selection
+                </Link>
+              </div>
+            </div>
+          </div>
         )}
       </section>
     </main>
