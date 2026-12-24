@@ -75,6 +75,16 @@ export class GameEngine {
     this.state.needleAngle += (this.state.targetNeedleAngle - this.state.needleAngle) * lerp;
     this.state.starWheelAngle += (this.state.targetStarWheelAngle - this.state.starWheelAngle) * lerp;
 
+    if (this.state.dualWheel) {
+      this.state.outerStarWheelAngle -= dt * 0.22;
+    }
+
+    if (this.state.storm.enabled && !this.state.levelEnded) {
+      this.state.storm.timer += dt;
+      const cycle = this.state.storm.timer % this.state.storm.interval;
+      this.state.storm.active = cycle >= this.state.storm.interval - this.state.storm.duration;
+    }
+
     if (!this.state.levelEnded) {
       this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
       if (this.state.timeRemaining === 0) {

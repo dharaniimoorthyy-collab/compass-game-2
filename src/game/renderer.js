@@ -286,6 +286,38 @@ function drawHudAndFeedback(ctx, width, height, state) {
   ctx.restore();
 }
 
+function drawDeclinationStorm(ctx, cx, cy, storm, elapsed) {
+  if (!storm?.enabled || !storm.active) return;
+
+  const angle = storm.blockedAngle;
+  const sx = cx + Math.cos(angle) * 165;
+  const sy = cy + Math.sin(angle) * 165;
+  const pulse = 1 + 0.1 * Math.sin(elapsed * 6);
+
+  ctx.save();
+  const grad = ctx.createRadialGradient(sx, sy, 6, sx, sy, 52 * pulse);
+  grad.addColorStop(0, 'rgba(92, 77, 255, 0.72)');
+  grad.addColorStop(0.6, 'rgba(56, 189, 248, 0.35)');
+  grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(sx, sy, 52 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, 165, angle - 0.28, angle + 0.28);
+  ctx.stroke();
+
+  ctx.fillStyle = '#bae6fd';
+  ctx.font = '700 11px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('STORM', sx, sy - 24);
+  ctx.restore();
+}
+
 export function renderFrame(ctx, width, height, state) {
   const cx = width / 2;
   const cy = height / 2;
@@ -294,6 +326,10 @@ export function renderFrame(ctx, width, height, state) {
   drawSeaChartBackground(ctx, width, height);
   drawConstellationRoutes(ctx, cx, cy, state.stars, state.revealedStarIds);
   drawStarWheelMask(ctx, cx, cy, 175, state.starWheelAngle);
+  if (state.dualWheel) {
+    drawStarWheelMask(ctx, cx, cy, 208, state.outerStarWheelAngle);
+  }
+  drawDeclinationStorm(ctx, cx, cy, state.storm, state.elapsed);
   drawCelestialSymbols(ctx, cx, cy, state.stars, targetStarId, state.elapsed);
   drawCompassPlanisphere(ctx, cx, cy, 128, state.compassAngle);
   drawAzimuthNeedle(ctx, cx, cy, 98, state.needleAngle);

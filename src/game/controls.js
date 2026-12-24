@@ -20,6 +20,21 @@ export function checkAlignment(state) {
 
   // Needle points along (needleAngle - Math.PI / 2) in canvas coordinates
   const needleBearing = normalizeAngle(state.targetNeedleAngle - Math.PI / 2);
+
+  if (state.storm?.active) {
+    const stormDiff = Math.abs(normalizeAngle(needleBearing - state.storm.blockedAngle));
+    if (stormDiff <= 0.3) {
+      state.combo = 0;
+      state.multiplier = 1;
+      state.feedback = {
+        type: 'incorrect',
+        message: 'Route Blocked by Declination Storm!',
+        timer: 1.5,
+      };
+      return;
+    }
+  }
+
   const diff = Math.abs(normalizeAngle(needleBearing - targetStar.angle));
 
   if (diff <= state.tolerance) {
