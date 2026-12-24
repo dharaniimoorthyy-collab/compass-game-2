@@ -25,6 +25,18 @@ function drawSeaChartBackground(ctx, width, height) {
     ctx.stroke();
   }
   ctx.restore();
+
+  // Floating celestial dust particles
+  ctx.save();
+  for (let i = 0; i < 18; i += 1) {
+    const px = ((i * 137.5) % width);
+    const py = ((i * 93.7) % height);
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(242, 207, 102, 0.25)' : 'rgba(126, 249, 255, 0.22)';
+    ctx.beginPath();
+    ctx.arc(px, py, (i % 2) + 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function drawConstellationRoutes(ctx, cx, cy, stars, revealedStarIds) {
@@ -169,9 +181,20 @@ function drawCompassPlanisphere(ctx, cx, cy, radius, compassAngle) {
   ctx.restore();
 }
 
-function drawAzimuthNeedle(ctx, cx, cy, length, needleAngle) {
+function drawAzimuthNeedle(ctx, cx, cy, length, needleAngle, targetNeedleAngle) {
   ctx.save();
   ctx.translate(cx, cy);
+
+  // Subtle motion trail arc when needle is rotating
+  const delta = targetNeedleAngle - needleAngle;
+  if (Math.abs(delta) > 0.01) {
+    ctx.strokeStyle = 'rgba(126, 249, 255, 0.28)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, length * 0.72, needleAngle - Math.PI / 2, targetNeedleAngle - Math.PI / 2, delta < 0);
+    ctx.stroke();
+  }
+
   ctx.rotate(needleAngle);
 
   // North tip (cyan)
@@ -371,7 +394,7 @@ export function renderFrame(ctx, width, height, state) {
   drawDeclinationStorm(ctx, cx, cy, state.storm, state.elapsed);
   drawCelestialSymbols(ctx, cx, cy, state.stars, targetStarId, state.elapsed);
   drawCompassPlanisphere(ctx, cx, cy, 128, state.compassAngle);
-  drawAzimuthNeedle(ctx, cx, cy, 98, state.needleAngle);
+  drawAzimuthNeedle(ctx, cx, cy, 98, state.needleAngle, state.targetNeedleAngle);
   drawPortal(ctx, state.portal, state.elapsed);
   drawHudAndFeedback(ctx, width, height, state);
 }
