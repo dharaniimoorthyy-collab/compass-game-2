@@ -27,28 +27,35 @@ function drawSeaChartBackground(ctx, width, height) {
   ctx.restore();
 }
 
-function drawConstellationRoutes(ctx, cx, cy, stars) {
+function drawConstellationRoutes(ctx, cx, cy, stars, revealedStarIds) {
+  if (!revealedStarIds || revealedStarIds.length < 2) return;
+
   ctx.save();
-  ctx.strokeStyle = 'rgba(126, 249, 255, 0.35)';
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([6, 6]);
+  ctx.strokeStyle = THEME_COLORS.cyanStar;
+  ctx.shadowColor = THEME_COLORS.cyanGlow;
+  ctx.shadowBlur = 10;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  stars.forEach((star, index) => {
+
+  revealedStarIds.forEach((id, index) => {
+    const star = stars.find((s) => s.id === id);
+    if (!star) return;
     const x = cx + Math.cos(star.angle) * star.distance;
     const y = cy + Math.sin(star.angle) * star.distance;
     if (index === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   });
+
   ctx.stroke();
   ctx.restore();
 }
 
-function drawCelestialSymbols(ctx, cx, cy, stars, activeStarIndex, elapsed) {
+function drawCelestialSymbols(ctx, cx, cy, stars, targetStarId, elapsed) {
   stars.forEach((star, index) => {
     const x = cx + Math.cos(star.angle) * star.distance;
     const y = cy + Math.sin(star.angle) * star.distance;
     const pulse = 0.75 + 0.25 * Math.sin(elapsed * 2.4 + index);
-    const isTarget = index === activeStarIndex && !star.revealed;
+    const isTarget = star.id === targetStarId && !star.revealed;
 
     if (isTarget) {
       ctx.save();
@@ -233,11 +240,12 @@ function drawHudAndFeedback(ctx, width, height, state) {
 export function renderFrame(ctx, width, height, state) {
   const cx = width / 2;
   const cy = height / 2;
+  const targetStarId = state.sequence[state.sequenceIndex] ?? null;
 
   drawSeaChartBackground(ctx, width, height);
-  drawConstellationRoutes(ctx, cx, cy, state.stars);
+  drawConstellationRoutes(ctx, cx, cy, state.stars, state.revealedStarIds);
   drawStarWheelMask(ctx, cx, cy, 175, state.starWheelAngle);
-  drawCelestialSymbols(ctx, cx, cy, state.stars, state.activeStarIndex, state.elapsed);
+  drawCelestialSymbols(ctx, cx, cy, state.stars, targetStarId, state.elapsed);
   drawCompassPlanisphere(ctx, cx, cy, 128, state.compassAngle);
   drawAzimuthNeedle(ctx, cx, cy, 98, state.needleAngle);
   drawPortal(ctx, state.portal, state.elapsed);

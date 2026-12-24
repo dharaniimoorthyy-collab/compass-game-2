@@ -11,39 +11,43 @@ export function snapAngle(angle, step) {
   return Math.round(angle / step) * step;
 }
 
-export function checkAlignment(state, tolerance = 0.22) {
-  const targetStar = state.stars[state.activeStarIndex];
+export function checkAlignment(state) {
+  if (state.portal.open) return;
+
+  const targetStarId = state.sequence[state.sequenceIndex];
+  const targetStar = state.stars.find((s) => s.id === targetStarId);
   if (!targetStar) return;
 
   // Needle points along (needleAngle - Math.PI / 2) in canvas coordinates
   const needleBearing = normalizeAngle(state.targetNeedleAngle - Math.PI / 2);
   const diff = Math.abs(normalizeAngle(needleBearing - targetStar.angle));
 
-  if (diff <= tolerance) {
+  if (diff <= state.tolerance) {
     targetStar.revealed = true;
+    state.revealedStarIds.push(targetStar.id);
     state.combo += 1;
     state.score += 100 * state.combo;
-    state.feedback = {
-      type: 'correct',
-      message: `Aligned! ${state.combo > 1 ? `x${state.combo} Combo` : 'Constellation Linked'}`,
-      timer: 1.6,
-    };
+    state.sequenceIndex += 1;
 
-    if (state.activeStarIndex < state.stars.length - 1) {
-      state.activeStarIndex += 1;
-    } else {
+    if (state.sequenceIndex >= state.sequence.length) {
       state.portal.open = true;
       state.feedback = {
         type: 'correct',
-        message: 'All Stars Aligned — Sky Portal Open!',
-        timer: 2.5,
+        message: 'Constellation Complete — Sky Portal Activated!',
+        timer: 2.8,
+      };
+    } else {
+      state.feedback = {
+        type: 'correct',
+        message: `Aligned! ${state.combo > 1 ? `x${state.combo} Combo` : 'Constellation Linked'}`,
+        timer: 1.6,
       };
     }
   } else {
     state.combo = 0;
     state.feedback = {
       type: 'incorrect',
-      message: 'Misaligned — Rotate Needle to Target Star',
+      message: 'Incorrect Bearing — Combo Broken!',
       timer: 1.4,
     };
   }

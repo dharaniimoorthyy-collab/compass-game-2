@@ -6,5 +6,16 @@ export const level02 = {
   illustration: 'crossroads',
   description:
     'Intersect twin starlanes where shifting constellations test your bearing and timing.',
+  puzzle: {
+    tolerance: 0.22,
+    stars: [
+      { id: 's1', angle: (-3 * Math.PI) / 4, distance: 165, symbol: '✦' },
+      { id: 's2', angle: -Math.PI / 4, distance: 180, symbol: '✧' },
+      { id: 's3', angle: Math.PI / 4, distance: 165, symbol: '✶' },
+      { id: 's4', angle: (3 * Math.PI) / 4, distance: 180, symbol: '✦' },
+      { id: 's5', angle: 0, distance: 150, symbol: '✷' },
+    ],
+    sequence: ['s1', 's3', 's2', 's4', 's5'],
+  },
   entities: [],
 };
