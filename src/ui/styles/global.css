@@ -25,6 +25,7 @@ body {
   z-index: 1;
   min-height: 100%;
   padding: clamp(1rem, 3vw, 2rem);
+  animation: pageFadeIn 420ms ease-out both;
 }
 
 .page--center {
@@ -40,56 +41,100 @@ body {
   align-items: center;
 }
 
+/* Animated Starfield Layer */
+.starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.starfield__star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cyan-star);
+  box-shadow: 0 0 8px var(--cyan-glow);
+  animation: starTwinkle var(--twinkle-duration, 4s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+.starfield__star--gold {
+  background: var(--gold-bright);
+  box-shadow: 0 0 10px var(--gold-glow);
+}
+
 /* Home Hero */
 .hero {
   position: relative;
   text-align: center;
-  max-width: 580px;
+  max-width: 560px;
   width: 100%;
-  padding: clamp(2rem, 5vw, 3.25rem) clamp(1.5rem, 4vw, 2.75rem);
+  padding: clamp(1.85rem, 4.5vw, 3rem) clamp(1.4rem, 4vw, 2.5rem);
 }
 
-.hero__compass-ring {
+.compass-emblem {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 96px;
-  height: 96px;
-  margin-bottom: 1.15rem;
+  width: 118px;
+  height: 118px;
+  margin-bottom: 1rem;
   border-radius: 50%;
   border: 1px solid var(--gold-border);
-  background: radial-gradient(circle, rgba(92, 77, 255, 0.22) 0%, rgba(9, 16, 36, 0.9) 70%);
-  box-shadow: 0 0 32px var(--portal-glow), inset 0 0 18px rgba(126, 249, 255, 0.16);
+  background: radial-gradient(circle, rgba(92, 77, 255, 0.24) 0%, rgba(9, 16, 36, 0.92) 72%);
+  box-shadow: 0 0 36px var(--portal-glow), inset 0 0 22px rgba(126, 249, 255, 0.16);
 }
 
-.hero__icon {
-  color: var(--gold-bright);
-  filter: drop-shadow(0 0 10px var(--gold-glow));
+.compass-emblem__ring {
+  width: 96px;
+  height: 96px;
+  animation: compassSpin 28s linear infinite;
+}
+
+.compass-emblem__needle {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  animation: needleSway 6s ease-in-out infinite;
 }
 
 .hero__title {
-  margin: 0.75rem 0 0;
+  margin: 0.7rem 0 0;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4.2vw, 2.65rem);
+  font-size: clamp(1.75rem, 4.2vw, 2.55rem);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--text-primary);
-  text-shadow: 0 2px 20px rgba(212, 175, 55, 0.22);
+  text-shadow: 0 2px 22px rgba(212, 175, 55, 0.28);
 }
 
 .hero__subtitle {
-  margin: 0.65rem 0 1.85rem;
-  color: var(--text-secondary);
-  font-size: 0.98rem;
-  line-height: 1.5;
+  margin: 0.55rem 0 1.75rem;
+  color: var(--cyan-star);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(126, 249, 255, 0.25);
 }
 
-.hero__actions {
+.menu-nav {
   display: flex;
-  gap: 0.9rem;
+  flex-direction: column;
+  gap: 0.72rem;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.menu-nav__btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.78rem 1.2rem;
+}
+
+.menu-nav__btn--primary {
   justify-content: center;
-  flex-wrap: wrap;
 }
 
 /* Play Topbar & Canvas Frame */
@@ -132,10 +177,10 @@ body {
   height: auto;
 }
 
-/* Settings Panel */
+/* Shared Subpage Panel */
 .panel {
   padding: clamp(1.75rem, 4vw, 2.5rem);
-  max-width: 460px;
+  max-width: 520px;
   width: 100%;
   text-align: center;
 }
@@ -157,6 +202,57 @@ body {
 
 .panel__text {
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.65;
+  margin: 1rem 0 1.6rem;
+}
+
+.panel__list {
+  text-align: left;
+  color: var(--text-secondary);
   margin: 1rem 0 1.75rem;
+  padding-left: 1.25rem;
+  line-height: 1.7;
+}
+
+/* Keyframes */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes compassSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes needleSway {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
 }
