@@ -1,0 +1,182 @@
+/* ==========================================================================
+   COMPASS PLANISPHERE (G1016) — Celestial Navigation Visual Theme
+   ========================================================================== */
+
+:root {
+  /* Dark Navy & Deep Space Backgrounds */
+  --navy-void: #050814;
+  --navy-deep: #091024;
+  --navy-surface: #0f1833;
+  --navy-elevated: #162244;
+
+  /* Antique Parchment Sea Charts */
+  --parchment-light: #f3e9d2;
+  --parchment-mid: #e6d5b2;
+  --parchment-edge: #c7b084;
+  --parchment-ink: #2c2216;
+
+  /* Golden Compass Markings */
+  --gold-bright: #f2cf66;
+  --gold-primary: #d4af37;
+  --gold-dim: #9c7c22;
+  --gold-border: rgba(212, 175, 55, 0.34);
+  --gold-glow: rgba(242, 207, 102, 0.25);
+
+  /* Glowing Cyan Stars & Mystical Sky Portals */
+  --cyan-star: #7ef9ff;
+  --cyan-glow: rgba(126, 249, 255, 0.45);
+  --portal-indigo: #5c4dff;
+  --portal-glow: rgba(92, 77, 255, 0.35);
+
+  /* Silver Needles & Typography */
+  --silver-needle: #dce6f5;
+  --silver-muted: #97a9c7;
+  --text-primary: #f4eedb;
+  --text-secondary: #a8b7d4;
+
+  /* Typography */
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-panel: 0 22px 54px rgba(3, 6, 18, 0.72), inset 0 1px 0 rgba(242, 207, 102, 0.14);
+  --shadow-gold: 0 0 24px rgba(212, 175, 55, 0.25);
+  --shadow-cyan: 0 0 18px rgba(126, 249, 255, 0.32);
+}
+
+/* Typography Utilities */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+/* Celestial Background Effects */
+.celestial-backdrop {
+  position: relative;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(92, 77, 255, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 82% 26%, rgba(126, 249, 255, 0.11) 0%, transparent 38%),
+    radial-gradient(circle at 50% 85%, rgba(212, 175, 55, 0.08) 0%, transparent 48%),
+    radial-gradient(circle at top, #121e3e 0%, var(--navy-void) 72%);
+  overflow-x: hidden;
+}
+
+.celestial-backdrop::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, var(--cyan-star), transparent),
+    radial-gradient(1px 1px at 28% 64%, var(--silver-needle), transparent),
+    radial-gradient(2px 2px at 44% 22%, var(--gold-bright), transparent),
+    radial-gradient(1.5px 1.5px at 67% 41%, var(--cyan-star), transparent),
+    radial-gradient(1px 1px at 81% 15%, var(--silver-needle), transparent),
+    radial-gradient(1.5px 1.5px at 88% 76%, var(--cyan-star), transparent),
+    radial-gradient(1px 1px at 22% 86%, var(--gold-bright), transparent);
+  opacity: 0.55;
+  z-index: 0;
+}
+
+/* Reusable Panels */
+.celestial-panel {
+  position: relative;
+  background: linear-gradient(165deg, rgba(22, 34, 68, 0.92), rgba(9, 16, 36, 0.96));
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(10px);
+}
+
+.celestial-panel::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: calc(var(--radius-lg) - 4px);
+  pointer-events: none;
+}
+
+.parchment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--parchment-light), var(--parchment-mid));
+  color: var(--parchment-ink);
+  border: 1px solid var(--parchment-edge);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Reusable Buttons */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.4rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+  color: var(--navy-void);
+  border: 1px solid var(--gold-bright);
+  box-shadow: var(--shadow-gold);
+}
+
+.btn--primary:hover {
+  box-shadow: 0 0 30px rgba(242, 207, 102, 0.45);
+}
+
+.btn--secondary {
+  background: rgba(15, 24, 51, 0.85);
+  color: var(--silver-needle);
+  border: 1px solid var(--gold-border);
+}
+
+.btn--secondary:hover {
+  border-color: var(--cyan-star);
+  box-shadow: var(--shadow-cyan);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--silver-muted);
+  border: 1px solid transparent;
+  padding-inline: 0.65rem;
+}
+
+.btn--ghost:hover {
+  color: var(--cyan-star);
+  border-color: rgba(126, 249, 255, 0.25);
+}
