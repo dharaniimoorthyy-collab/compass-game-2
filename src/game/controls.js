@@ -1,4 +1,6 @@
 import { CANVAS_CONFIG } from './constants.js';
+import { audioManager } from '../audio/audioManager.js';
+import { SOUND_IDS } from '../audio/soundIds.js';
 
 export function normalizeAngle(angle) {
   let a = angle;
@@ -31,6 +33,7 @@ export function checkAlignment(state) {
         message: 'Route Blocked by Declination Storm!',
         timer: 1.5,
       };
+      audioManager.play(SOUND_IDS.ALIGN_INCORRECT);
       return;
     }
   }
@@ -58,6 +61,7 @@ export function checkAlignment(state) {
         message: 'Constellation Complete — Sky Portal Activated!',
         timer: 3.0,
       };
+      audioManager.play(SOUND_IDS.PORTAL_OPEN);
     } else {
       const bonusText = bonusSeconds > 0 ? ` (+${bonusSeconds}s)` : '';
       state.feedback = {
@@ -65,6 +69,10 @@ export function checkAlignment(state) {
         message: `Aligned! x${state.multiplier} Multiplier${bonusText}`,
         timer: 1.6,
       };
+      audioManager.play(SOUND_IDS.ALIGN_CORRECT);
+      if (state.combo >= 2) {
+        audioManager.play(SOUND_IDS.COMBO_UP);
+      }
     }
   } else {
     state.combo = 0;
@@ -74,6 +82,7 @@ export function checkAlignment(state) {
       message: 'Incorrect Bearing — Combo Reset!',
       timer: 1.4,
     };
+    audioManager.play(SOUND_IDS.ALIGN_INCORRECT);
   }
 }
 
@@ -100,6 +109,7 @@ export function attachPlanisphereControls(canvas, engine) {
 
     engine.state.targetNeedleAngle = finalAngle;
     engine.state.targetStarWheelAngle = finalAngle * 0.5;
+    audioManager.play(SOUND_IDS.COMPASS_ROTATE);
   }
 
   function onPointerDown(event) {

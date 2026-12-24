@@ -1,4 +1,6 @@
 import { createAnimationLoop } from '../animations/animationLoop.js';
+import { audioManager } from '../audio/audioManager.js';
+import { SOUND_IDS } from '../audio/soundIds.js';
 import { CANVAS_CONFIG } from './constants.js';
 import { attachPlanisphereControls } from './controls.js';
 import { createInitialState } from './state.js';
@@ -92,12 +94,19 @@ export class GameEngine {
       const warningStart = Math.max(0, activeStart - warningLead);
 
       this.state.storm.blockedAngle = routes[cycleIndex % routes.length];
+      const wasActive = this.state.storm.active;
       this.state.storm.active = cycle >= activeStart;
       this.state.storm.warning = cycle >= warningStart && cycle < activeStart;
+      if (!wasActive && this.state.storm.active) {
+        audioManager.play(SOUND_IDS.STORM_ACTIVE);
+      }
     }
 
     if (!this.state.levelEnded) {
       this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
+      if (this.state.timeRemaining > 0 && this.state.timeRemaining <= 15) {
+        audioManager.play(SOUND_IDS.LOW_TIME);
+      }
       if (this.state.timeRemaining === 0) {
         this.state.levelEnded = true;
         this.state.feedback = {
@@ -105,6 +114,7 @@ export class GameEngine {
           message: 'Time Expired — Chart Incomplete',
           timer: 4.0,
         };
+        audioManager.play(SOUND_IDS.GAME_OVER);
       }
     }
 
@@ -119,6 +129,7 @@ export class GameEngine {
       this.onLevelComplete
     ) {
       this.completionNotified = true;
+      audioManager.play(SOUND_IDS.LEVEL_COMPLETE);
       this.onLevelComplete({
         levelId: this.state.levelId,
         score: this.state.score,
