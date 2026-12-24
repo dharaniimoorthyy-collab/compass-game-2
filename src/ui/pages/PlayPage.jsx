@@ -7,8 +7,9 @@ import { Level1TutorialOverlay } from '../components/Level1TutorialOverlay.jsx';
 import { LevelCompleteModal } from '../components/LevelCompleteModal.jsx';
 import { GameOverModal } from '../components/GameOverModal.jsx';
 import { PauseModal } from '../components/PauseModal.jsx';
+import { VictoryModal } from '../components/VictoryModal.jsx';
 import { getLevelById, LEVELS } from '../../data/levels/index.js';
-import { completeLevel } from '../../data/levels/progression.js';
+import { completeLevel, getTotalProgress, resetProgress } from '../../data/levels/progression.js';
 import { GAME_TITLE } from '../../game/constants.js';
 
 export function PlayPage() {
@@ -40,12 +41,18 @@ export function PlayPage() {
   const handleLevelComplete = useCallback(
     (stats) => {
       if (activeLevel) {
-        completeLevel(activeLevel.id);
+        const starRating = stats.timeRemaining >= 35 ? 3 : stats.timeRemaining >= 15 ? 2 : 1;
+        completeLevel(activeLevel.id, stats.score, starRating);
       }
       setCompletionStats(stats);
     },
     [activeLevel]
   );
+
+  const handlePlayAgain = () => {
+    resetProgress();
+    handleReplay();
+  };
 
   const handleLevelFail = useCallback((stats) => {
     setFailedStats(stats);
@@ -130,12 +137,21 @@ export function PlayPage() {
           />
         )}
         {completionStats && activeLevel && (
-          <LevelCompleteModal
-            level={activeLevel}
-            stats={completionStats}
-            nextLevel={nextLevel}
-            onReplay={handleReplay}
-          />
+          !nextLevel && getTotalProgress().allCompleted ? (
+            <VictoryModal
+              totalScore={getTotalProgress().totalScore}
+              totalStars={getTotalProgress().totalStars}
+              maxStars={getTotalProgress().maxStars}
+              onPlayAgain={handlePlayAgain}
+            />
+          ) : (
+            <LevelCompleteModal
+              level={activeLevel}
+              stats={completionStats}
+              nextLevel={nextLevel}
+              onReplay={handleReplay}
+            />
+          )
         )}
         {failedStats && activeLevel && (
           <GameOverModal
