@@ -1,14 +1,53 @@
 import { SOUND_IDS } from './soundIds.js';
 
+const AUDIO_STORAGE_KEY = 'compass_planisphere_audio_settings';
+
 // Web Audio API sound manager with cooldown throttling to prevent excessive overlap.
 class AudioManager {
   constructor() {
     this.muted = false;
-    this.volume = 0.7;
+    this.musicVolume = 0.6;
+    this.sfxVolume = 0.8;
     this.ctx = null;
     this.masterGain = null;
     this.lastPlayedAt = new Map();
-    this.ambienceNode = null;
+    this.loadSettings();
+  }
+
+  loadSettings() {
+    try {
+      const raw = localStorage.getItem(AUDIO_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.muted === 'boolean') this.muted = parsed.muted;
+      if (typeof parsed.musicVolume === 'number') this.musicVolume = parsed.musicVolume;
+      if (typeof parsed.sfxVolume === 'number') this.sfxVolume = parsed.sfxVolume;
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  saveSettings() {
+    try {
+      localStorage.setItem(
+        AUDIO_STORAGE_KEY,
+        JSON.stringify({
+          muted: this.muted,
+          musicVolume: this.musicVolume,
+          sfxVolume: this.sfxVolume,
+        })
+      );
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  getSettings() {
+    return {
+      muted: this.muted,
+      musicVolume: this.musicVolume,
+      sfxVolume: this.sfxVolume,
+    };
   }
 
   ensureContext() {
@@ -18,7 +57,7 @@ class AudioManager {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.muted ? 0 : this.volume;
+      this.masterGain.gain.value = this.muted ? 0 : 1;
       this.masterGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
@@ -30,15 +69,24 @@ class AudioManager {
   setMuted(muted) {
     this.muted = Boolean(muted);
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime);
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime);
     }
+    this.saveSettings();
   }
 
-  setVolume(volume) {
-    this.volume = Math.max(0, Math.min(1, volume));
-    if (this.masterGain && this.ctx && !this.muted) {
-      this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
-    }
+  toggleMute() {
+    this.setMuted(!this.muted);
+    return this.muted;
+  }
+
+  setMusicVolume(volume) {
+    this.musicVolume = Math.max(0, Math.min(1, volume));
+    this.saveSettings();
+  }
+
+  setSfxVolume(volume) {
+    this.sfxVolume = Math.max(0, Math.min(1, volume));
+    this.saveSettings();
   }
 
   canPlay(soundId, cooldownMs = 0) {

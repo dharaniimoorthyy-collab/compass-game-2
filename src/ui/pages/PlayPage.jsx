@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Compass, HelpCircle, Pause, Play } from 'lucide-react';
+import { ArrowLeft, Compass, HelpCircle, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { audioManager } from '../../audio/audioManager.js';
 import { GameCanvas } from '../components/GameCanvas.jsx';
 import { Level1TutorialOverlay } from '../components/Level1TutorialOverlay.jsx';
 import { LevelCompleteModal } from '../components/LevelCompleteModal.jsx';
@@ -20,6 +21,7 @@ export function PlayPage() {
   const [completionStats, setCompletionStats] = useState(null);
   const [failedStats, setFailedStats] = useState(null);
   const [isPaused, setIsPaused] = useState(false);
+  const [isMuted, setIsMuted] = useState(() => audioManager.getSettings().muted);
   const [runKey, setRunKey] = useState(0);
   const engineRef = useRef(null);
 
@@ -62,6 +64,15 @@ export function PlayPage() {
         </Link>
         <span className="topbar__title">{GAME_TITLE}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => setIsMuted(audioManager.toggleMute())}
+            title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
+          >
+            {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            <span>{isMuted ? 'Muted' : 'Sound'}</span>
+          </button>
           <button
             type="button"
             className="btn btn--ghost"
