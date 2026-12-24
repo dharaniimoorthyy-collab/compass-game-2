@@ -287,7 +287,7 @@ function drawHudAndFeedback(ctx, width, height, state) {
 }
 
 function drawDeclinationStorm(ctx, cx, cy, storm, elapsed) {
-  if (!storm?.enabled || !storm.active) return;
+  if (!storm?.enabled || (!storm.active && !storm.warning)) return;
 
   const angle = storm.blockedAngle;
   const sx = cx + Math.cos(angle) * 165;
@@ -295,14 +295,50 @@ function drawDeclinationStorm(ctx, cx, cy, storm, elapsed) {
   const pulse = 1 + 0.1 * Math.sin(elapsed * 6);
 
   ctx.save();
-  const grad = ctx.createRadialGradient(sx, sy, 6, sx, sy, 52 * pulse);
-  grad.addColorStop(0, 'rgba(92, 77, 255, 0.72)');
-  grad.addColorStop(0.6, 'rgba(56, 189, 248, 0.35)');
+  if (storm.warning && !storm.active) {
+    ctx.strokeStyle = 'rgba(242, 207, 102, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 165, angle - 0.28, angle + 0.28);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f2cf66';
+    ctx.font = '700 11px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('STORM INCOMING', sx, sy - 24);
+    ctx.restore();
+    return;
+  }
+
+  const grad = ctx.createRadialGradient(sx, sy, 6, sx, sy, 54 * pulse);
+  grad.addColorStop(0, 'rgba(92, 77, 255, 0.78)');
+  grad.addColorStop(0.6, 'rgba(56, 189, 248, 0.38)');
   grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.arc(sx, sy, 52 * pulse, 0, Math.PI * 2);
+  ctx.arc(sx, sy, 54 * pulse, 0, Math.PI * 2);
   ctx.fill();
+
+  // Swirling storm particles
+  for (let i = 0; i < 6; i += 1) {
+    const pa = elapsed * 3.2 + (i * Math.PI) / 3;
+    const pr = 20 + (i % 3) * 10;
+    ctx.fillStyle = i % 2 === 0 ? '#7ef9ff' : '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(sx + Math.cos(pa) * pr, sy + Math.sin(pa) * pr, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Blue lightning-like celestial arc
+  ctx.strokeStyle = '#7ef9ff';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(sx - 18, sy - 14);
+  ctx.lineTo(sx - 4, sy - 2);
+  ctx.lineTo(sx + 6, sy - 8);
+  ctx.lineTo(sx + 18, sy + 12);
+  ctx.stroke();
 
   ctx.strokeStyle = '#38bdf8';
   ctx.lineWidth = 1.8;
@@ -314,7 +350,7 @@ function drawDeclinationStorm(ctx, cx, cy, storm, elapsed) {
   ctx.fillStyle = '#bae6fd';
   ctx.font = '700 11px Inter, system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('STORM', sx, sy - 24);
+  ctx.fillText('STORM', sx, sy - 26);
   ctx.restore();
 }
 

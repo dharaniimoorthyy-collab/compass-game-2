@@ -37,10 +37,13 @@ export function createInitialState(level = null) {
     storm: {
       enabled: Boolean(level?.storms),
       active: false,
+      warning: false,
       timer: 0,
       interval: level?.stormConfig?.interval ?? 12,
       duration: level?.stormConfig?.duration ?? 4.5,
+      warningLead: 2.5,
       blockedAngle: level?.stormConfig?.blockedAngle ?? -Math.PI / 4,
+      routes: level?.stormConfig?.routes ?? [-Math.PI / 4, Math.PI / 4],
     },
     sequence,
     sequenceIndex: 0,

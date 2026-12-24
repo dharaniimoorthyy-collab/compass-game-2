@@ -81,8 +81,15 @@ export class GameEngine {
 
     if (this.state.storm.enabled && !this.state.levelEnded) {
       this.state.storm.timer += dt;
-      const cycle = this.state.storm.timer % this.state.storm.interval;
-      this.state.storm.active = cycle >= this.state.storm.interval - this.state.storm.duration;
+      const { interval, duration, warningLead, routes } = this.state.storm;
+      const cycleIndex = Math.floor(this.state.storm.timer / interval);
+      const cycle = this.state.storm.timer % interval;
+      const activeStart = interval - duration;
+      const warningStart = Math.max(0, activeStart - warningLead);
+
+      this.state.storm.blockedAngle = routes[cycleIndex % routes.length];
+      this.state.storm.active = cycle >= activeStart;
+      this.state.storm.warning = cycle >= warningStart && cycle < activeStart;
     }
 
     if (!this.state.levelEnded) {
