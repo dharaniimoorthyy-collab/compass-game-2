@@ -1,11 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Compass } from 'lucide-react';
 import { GameCanvas } from '../components/GameCanvas.jsx';
-import { LEVELS } from '../../data/levels/index.js';
+import { getLevelById, LEVELS } from '../../data/levels/index.js';
 import { GAME_TITLE } from '../../game/constants.js';
 
 export function PlayPage() {
-  const initialLevel = LEVELS[0] ?? null;
+  const [searchParams] = useSearchParams();
+  const requestedId = searchParams.get('level');
+  const activeLevel = getLevelById(requestedId) ?? LEVELS[0] ?? null;
 
   return (
     <main className="page page--play celestial-backdrop">
@@ -17,11 +19,11 @@ export function PlayPage() {
         <span className="topbar__title">{GAME_TITLE}</span>
         <span className="parchment-badge">
           <Compass size={13} />
-          <span>{initialLevel ? initialLevel.name : 'Uncharted'}</span>
+          <span>{activeLevel ? activeLevel.name : 'Uncharted'}</span>
         </span>
       </header>
       <section className="canvas-wrapper">
-        <GameCanvas level={initialLevel} />
+        <GameCanvas level={activeLevel} />
       </section>
     </main>
   );

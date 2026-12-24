@@ -1,7 +1,10 @@
-// Placeholder data for Level 1. Gameplay objects will be defined in future phases.
 export const level01 = {
   id: 'level-01',
-  name: 'Meridian Dawn',
-  description: 'Initial placeholder level configuration.',
+  number: 1,
+  name: 'The Ancient Compass',
+  difficulty: 'Initiate',
+  illustration: 'compass',
+  description:
+    'Calibrate the silver needle beneath calm meridian stars and chart your first course.',
   entities: [],
 };
