@@ -6,12 +6,14 @@ import { renderFrame } from './renderer.js';
 
 // Decoupled 2D Canvas game engine with reusable update and render loop.
 export class GameEngine {
-  constructor(canvas, level = null) {
+  constructor(canvas, level = null, onLevelComplete = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.logicalWidth = CANVAS_CONFIG.width;
     this.logicalHeight = CANVAS_CONFIG.height;
     this.state = createInitialState(level);
+    this.onLevelComplete = onLevelComplete;
+    this.completionNotified = false;
     this.loop = createAnimationLoop((dt) => this.tick(dt));
     this.detachControls = null;
     this.configureCanvasResolution();
@@ -83,6 +85,21 @@ export class GameEngine {
 
     if (this.state.feedback.timer > 0) {
       this.state.feedback.timer = Math.max(0, this.state.feedback.timer - dt);
+    }
+
+    if (
+      this.state.portal.open &&
+      this.state.levelEnded &&
+      !this.completionNotified &&
+      this.onLevelComplete
+    ) {
+      this.completionNotified = true;
+      this.onLevelComplete({
+        levelId: this.state.levelId,
+        score: this.state.score,
+        timeRemaining: Math.ceil(this.state.timeRemaining),
+        starsAligned: this.state.revealedStarIds.length,
+      });
     }
   }
 
