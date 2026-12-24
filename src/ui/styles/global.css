@@ -267,6 +267,139 @@ body {
   margin-top: auto;
 }
 
+/* Interactive How to Play Guide */
+.guide-layout {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .guide-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.guide-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem;
+}
+
+.guide-tab {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.guide-tab:hover {
+  color: var(--text-primary);
+  background: rgba(126, 249, 255, 0.08);
+}
+
+.guide-tab--active {
+  color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.14);
+  border-color: var(--gold-border);
+}
+
+.guide-detail {
+  padding: 1.5rem;
+}
+
+.guide-svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.guide-detail__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--gold-bright);
+}
+
+.guide-detail__summary {
+  margin: 0 0 0.85rem;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.guide-detail__tip {
+  margin: 0 0 1.35rem;
+  color: var(--cyan-star);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.controls-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(9, 16, 36, 0.72);
+  border: 1px solid rgba(126, 249, 255, 0.22);
+}
+
+.controls-box__item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--silver-needle);
+  font-size: 0.88rem;
+}
+
+/* Optional Level 1 Tutorial Overlay */
+.tutorial-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(5, 8, 20, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 5;
+}
+
+.tutorial-card {
+  max-width: 420px;
+  width: 100%;
+  padding: 1.35rem;
+}
+
+.tutorial-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.tutorial-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--gold-bright);
+}
+
 /* Shared Subpage Panel */
 .panel {
   padding: clamp(1.75rem, 4vw, 2.5rem);
