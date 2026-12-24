@@ -5,6 +5,7 @@ import { audioManager } from '../../audio/audioManager.js';
 import { GameCanvas } from '../components/GameCanvas.jsx';
 import { Level1TutorialOverlay } from '../components/Level1TutorialOverlay.jsx';
 import { LevelCompleteModal } from '../components/LevelCompleteModal.jsx';
+import { GameOverModal } from '../components/GameOverModal.jsx';
 import { PauseModal } from '../components/PauseModal.jsx';
 import { getLevelById, LEVELS } from '../../data/levels/index.js';
 import { completeLevel } from '../../data/levels/progression.js';
@@ -137,24 +138,11 @@ export function PlayPage() {
           />
         )}
         {failedStats && activeLevel && (
-          <div className="tutorial-overlay" role="dialog" aria-label="Time Expired">
-            <div className="tutorial-card celestial-panel" style={{ textAlign: 'center' }}>
-              <h3 className="tutorial-card__title" style={{ color: '#ff8fa3', marginBottom: '0.5rem' }}>
-                Time Expired
-              </h3>
-              <p className="panel__text" style={{ margin: '0.4rem 0 1.25rem' }}>
-                The celestial chart closed before all stars were aligned.
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                <button type="button" className="btn btn--primary" onClick={handleReplay}>
-                  Retry {activeLevel.name}
-                </button>
-                <Link to="/levels" className="btn btn--secondary">
-                  Level Selection
-                </Link>
-              </div>
-            </div>
-          </div>
+          <GameOverModal
+            levelName={activeLevel.name}
+            stats={failedStats}
+            onRetry={handleReplay}
+          />
         )}
       </section>
     </main>

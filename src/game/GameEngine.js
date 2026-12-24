@@ -133,8 +133,11 @@ export class GameEngine {
       this.onLevelComplete({
         levelId: this.state.levelId,
         score: this.state.score,
+        combo: this.state.combo,
+        multiplier: this.state.multiplier,
         timeRemaining: Math.ceil(this.state.timeRemaining),
         starsAligned: this.state.revealedStarIds.length,
+        totalStars: this.state.sequence.length,
       });
     }
 
@@ -149,6 +152,7 @@ export class GameEngine {
         levelId: this.state.levelId,
         score: this.state.score,
         starsAligned: this.state.revealedStarIds.length,
+        totalStars: this.state.sequence.length,
       });
     }
   }
