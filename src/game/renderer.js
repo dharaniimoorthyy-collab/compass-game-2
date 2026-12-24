@@ -238,7 +238,7 @@ function drawHudAndFeedback(ctx, width, height, state) {
   ctx.font = '600 13px Inter, system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(
-    `SCORE: ${state.score}   COMBO: ${state.combo} (x${state.multiplier})`,
+    `SCORE: ${state.score}   COMBO: ${state.combo} (x${state.multiplier})   STARS: ${state.revealedStarIds.length}/${state.sequence.length}`,
     20,
     28
   );
